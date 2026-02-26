@@ -176,34 +176,21 @@ class LibraryManagerTest {
         assertEquals(0.0, calculatedFee);
     }
 
-    @Test
-    void testCalculateDynamicLateFeeCommonBookCommonUser(){
-        double calculatedFee = libraryManager.calculateDynamicLateFee(2, false, false);
-
-        assertEquals(1.0, calculatedFee);
-    }
-
-    @Test
-    void testCalculateDynamicLateFeeBestsellerBookCommonUser(
+    @ParameterizedTest
+    @CsvSource({
+            "2, false, false, 1.0",
+            "2, true, false, 1.5",
+            "2, false, true, 0.8",
+            "2, true, true, 1.2"
+    })
+    void testCalculateDynamicLateFeeWithNormalOverdue(
+            int overdueDays,
+            boolean isBestseller,
+            boolean isPremiumMember,
+            double expectedFee
     ){
-        double calculatedFee = libraryManager.calculateDynamicLateFee(2, true, false);
+        double calculatedFee = libraryManager.calculateDynamicLateFee(overdueDays, isBestseller, isPremiumMember);
 
-        assertEquals(1.5, calculatedFee);
-    }
-
-    @Test
-    void testCalculateDynamicLateFeeCommonBookPremiumUser(
-    ){
-        double calculatedFee = libraryManager.calculateDynamicLateFee(2, false, true);
-
-        assertEquals(0.8, calculatedFee);
-    }
-
-    @Test
-    void testCalculateDynamicLateFeeBestsellerBookPremiumUser(
-    ){
-        double calculatedFee = libraryManager.calculateDynamicLateFee(2, true, true);
-
-        assertEquals(1.2, calculatedFee);
+        assertEquals(expectedFee, calculatedFee);
     }
 }
