@@ -10,7 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class LibraryManagerTest {
@@ -23,24 +23,26 @@ class LibraryManagerTest {
     private LibraryManager libraryManager;
 
     @BeforeEach
-    void setUp(){libraryManager.addBook("Book1", 1);}
+    void setUp() {
+        libraryManager.addBook("Book1", 1);
+    }
 
     @Test
-    void testGetAvailableCopiesBookNotExist(){
+    void testGetAvailableCopiesBookNotExist() {
         int availableCopies = libraryManager.getAvailableCopies("Book2");
 
         assertEquals(0, availableCopies);
     }
 
     @Test
-    void testGetAvailableCopiesBookExist(){
+    void testGetAvailableCopiesBookExist() {
         int availableCopies = libraryManager.getAvailableCopies("Book1");
 
         assertEquals(1, availableCopies);
     }
 
     @Test
-    void testAddBookNormalQuantity(){
+    void testAddBookNormalQuantity() {
         int curBookCount = libraryManager.getAvailableCopies("Book1");
         assertEquals(1, curBookCount);
 
@@ -51,7 +53,7 @@ class LibraryManagerTest {
     }
 
     @Test
-    void testBorrowBookByInactiveUser(){
+    void testBorrowBookByInactiveUser() {
         when(userService.isUserActive("User1")).thenReturn(false);
 
         int bookCountBeforeBorrow = libraryManager.getAvailableCopies("Book1");
@@ -60,10 +62,12 @@ class LibraryManagerTest {
 
         assertFalse(borrowResult);
         assertEquals(bookCountBeforeBorrow, bookCountAfterBorrow);
+        verify(notificationService, times(1))
+                .notifyUser("User1", "Your account is not active.");
     }
 
     @Test
-    void testBorrowBookWithoutBooks(){
+    void testBorrowBookWithoutBooks() {
         when(userService.isUserActive("User1")).thenReturn(true);
 
 
@@ -76,7 +80,7 @@ class LibraryManagerTest {
     }
 
     @Test
-    void testBorrowBookActiveUserNormalBooksCount(){
+    void testBorrowBookActiveUserNormalBooksCount() {
         when(userService.isUserActive("User1")).thenReturn(true);
 
         int bookCountBeforeBorrow = libraryManager.getAvailableCopies("Book1");
@@ -85,10 +89,12 @@ class LibraryManagerTest {
 
         assertTrue(borrowResult);
         assertEquals(bookCountBeforeBorrow, bookCountAfterBorrow + 1);
+        verify(notificationService, times(1))
+                .notifyUser("User1", "You have borrowed the book: Book1");
     }
 
     @Test
-    void testReturnBookWhenBookNotBorrowed(){
+    void testReturnBookWhenBookNotBorrowed() {
         int bookCountBeforeReturn = libraryManager.getAvailableCopies("Book1");
         boolean returnResult = libraryManager.returnBook("Book1", "User1");
         int bookCountAfterReturn = libraryManager.getAvailableCopies("Book1");
@@ -98,7 +104,7 @@ class LibraryManagerTest {
     }
 
     @Test
-    void testReturnBookIncorrectUser(){
+    void testReturnBookIncorrectUser() {
         when(userService.isUserActive("User1")).thenReturn(true);
 
         libraryManager.borrowBook("Book1", "User1");
@@ -112,7 +118,7 @@ class LibraryManagerTest {
     }
 
     @Test
-    void testReturnBookIncorrectUserAndBookNotBorrowed(){
+    void testReturnBookIncorrectUserAndBookNotBorrowed() {
         when(userService.isUserActive("User1")).thenReturn(true);
 
         libraryManager.borrowBook("Book1", "User1");
@@ -126,7 +132,7 @@ class LibraryManagerTest {
     }
 
     @Test
-    void testReturnBookCorrectUserAndBookIsBorrowed(){
+    void testReturnBookCorrectUserAndBookIsBorrowed() {
         when(userService.isUserActive("User1")).thenReturn(true);
 
         libraryManager.borrowBook("Book1", "User1");
@@ -137,6 +143,8 @@ class LibraryManagerTest {
 
         assertTrue(returnResult);
         assertEquals(bookCountBeforeReturn, bookCountAfterReturn - 1);
+        verify(notificationService, times(1))
+                .notifyUser("User1", "You have returned the book: Book1");
     }
 
     @ParameterizedTest
@@ -150,7 +158,7 @@ class LibraryManagerTest {
             int overdueDays,
             boolean isBestseller,
             boolean isPremiumMember
-    ){
+    ) {
         var exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> libraryManager.calculateDynamicLateFee(overdueDays, isBestseller, isPremiumMember)
@@ -170,7 +178,7 @@ class LibraryManagerTest {
             int overdueDays,
             boolean isBestseller,
             boolean isPremiumMember
-    ){
+    ) {
         double calculatedFee = libraryManager.calculateDynamicLateFee(overdueDays, isBestseller, isPremiumMember);
 
         assertEquals(0.0, calculatedFee);
@@ -188,7 +196,7 @@ class LibraryManagerTest {
             boolean isBestseller,
             boolean isPremiumMember,
             double expectedFee
-    ){
+    ) {
         double calculatedFee = libraryManager.calculateDynamicLateFee(overdueDays, isBestseller, isPremiumMember);
 
         assertEquals(expectedFee, calculatedFee);
